@@ -61,7 +61,7 @@ async function setupMenuButton() {
     try {
         const url = getWebAppUrl();
         await bot.setMyCommands([
-            { command: 'start', description: '👑 KingRoyal Kazan\'ı başlat' },
+            { command: 'start', description: '⚽ MadridBet Salla Kazan\'ı başlat' },
             { command: 'kod', description: '🎁 Promo kod al' },
             { command: 'yardim', description: '❓ Yardım' }
         ]);
@@ -94,7 +94,7 @@ bot.onText(/\/start/, async (msg) => {
         // Kalıcı klavye butonu ile gönder — her zaman altta görünür
         const webAppUrl = `${getWebAppUrl()}?uid=${id}`;
         bot.sendMessage(chatId,
-            `👑 *KingRoyal Kazan'a Hoş Geldin, ${first_name}!*\n\n` +
+            `⚽ *MadridBet Salla Kazan'a Hoş Geldin, ${first_name}!*\n\n` +
             `🎁 Haftada 1 kez ücretsiz promo kod kazanabilirsin.\n` +
             `Aşağıdaki butona bas ve kutunu aç! ✨`,
             {
@@ -176,7 +176,7 @@ bot.on('message', async (msg) => {
             bot.sendMessage(chatId,
                 `✅ *Kayıt Tamamlandı!*\n\n` +
                 `👤 Kullanıcı: *${state.site_username}*\n\n` +
-                `🎁 Haftada 1 ücretsiz KingRoyal promo kod kazanabilirsin.\n` +
+                `🎁 Haftada 1 ücretsiz MadridBet promo kod kazanabilirsin.\n` +
                 `Aşağıdaki butona bas, hediye kutusunu aç! ✨`,
                 {
                     parse_mode: 'Markdown',
@@ -361,7 +361,7 @@ bot.onText(/\/siralama|🏆 Sıralama/i, async (msg) => {
 bot.onText(/\/yardim|ℹ️ Yardım/i, (msg) => {
     const chatId = msg.chat.id;
     bot.sendMessage(chatId,
-        `ℹ️ *KingRoyal Kazan Bot - Yardım*\n\n` +
+        `ℹ️ *MadridBet Salla Kazan Bot - Yardım*\n\n` +
         `📋 *Komutlar:*\n` +
         `/start - Botu başlat\n` +
         `/puan - Puan ve bilet bilgisi\n` +
@@ -406,8 +406,8 @@ bot.onText(/\/kod|🎰 Kod Al/i, async (msg) => {
             }
         }
 
-        // Sadece KingRoyal sitesi (site ID 2)
-        bot.sendMessage(chatId, `⏳ KingRoyal promo kod hazırlanıyor...`);
+        // Sadece MadridBet sitesi (site ID 2)
+        bot.sendMessage(chatId, `⏳ MadridBet promo kod hazırlanıyor...`);
 
         // DB'de last_code_at güncelle
         await new Promise((res, rej) => {
@@ -421,10 +421,10 @@ bot.onText(/\/kod|🎰 Kod Al/i, async (msg) => {
         const result = await codes.generateCode(2);
 
         bot.sendMessage(chatId,
-            `🎉 *KingRoyal Promo Kodunuz Hazır!*\n\n` +
-            `👑 Site: *${result.site}*\n` +
+            `🎉 *MadridBet Promo Kodunuz Hazır!*\n\n` +
+            `⚽ Site: *${result.site}*\n` +
             `🎁 Kod: \`${result.code}\`\n\n` +
-            `Bu kodu KingRoyal sitesinde kullanabilirsiniz.\n` +
+            `Bu kodu MadridBet sitesinde kullanabilirsiniz.\n` +
             `📅 Bir sonraki kodunuz 7 gün sonra!`,
             { parse_mode: 'Markdown' }
         );
@@ -550,6 +550,6 @@ bot.on('polling_error', (err) => {
     }
 });
 
-logger.info('👑 KingRoyal Kazan Telegram bot modülü yüklendi.');
+logger.info('⚽ MadridBet Salla Kazan Telegram bot modülü yüklendi.');
 
 module.exports = bot;
