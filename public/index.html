@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-  <title>KingRoyal Kazan — Admin Paneli</title>
+  <title>MadridBet Salla Kazan — Admin Paneli</title>
   <style>
     * {
       box-sizing: border-box;
@@ -13,13 +13,13 @@
     }
 
     :root {
-      --bg: #0d0a1a;
-      --sidebar: #0f0a1e;
-      --card: #180a28;
+      --bg: #05102a;
+      --sidebar: #071535;
+      --card: #0a1e3d;
       --border: rgba(255, 255, 255, .08);
-      --accent: #ec4899;
-      --gold: #a855f7;
-      --cyan: #f472b6;
+      --accent: #f5c518;
+      --gold: #f59e0b;
+      --cyan: #fbbf24;
       --green: #10b981;
       --red: #ef4444;
       --muted: #64748b;
@@ -56,7 +56,7 @@
       padding: 24px 20px 16px;
       font-size: 1.15rem;
       font-weight: 800;
-      background: linear-gradient(135deg, #ec4899, #a855f7);
+      background: linear-gradient(135deg, #f5c518, #f59e0b);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -98,7 +98,7 @@
     .nav-item.active {
       color: var(--text);
       border-left-color: var(--accent);
-      background: rgba(236, 72, 153, .12);
+      background: rgba(245, 197, 24, .1);
     }
 
     .nav-item .icon {
@@ -182,15 +182,15 @@
     }
 
     .stat-card.purple .stat-value {
-      color: #e879f9
+      color: #f5c518
     }
 
     .stat-card.gold .stat-value {
-      color: #ec4899
+      color: #f59e0b
     }
 
     .stat-card.cyan .stat-value {
-      color: #f472b6
+      color: #fbbf24
     }
 
     .stat-card.green .stat-value {
@@ -286,9 +286,9 @@
     }
 
     .btn-reset {
-      background: rgba(236, 72, 153, .12);
-      border: 1px solid rgba(236, 72, 153, .3);
-      color: #f9a8d4;
+      background: rgba(245, 197, 24, .1);
+      border: 1px solid rgba(245, 197, 24, .3);
+      color: #fde68a;
       padding: 5px 13px;
       border-radius: 18px;
       font-size: .75rem;
@@ -299,7 +299,7 @@
     }
 
     .btn-reset:hover {
-      background: rgba(236, 72, 153, .22)
+      background: rgba(245, 197, 24, .2)
     }
 
     .btn-danger {
@@ -404,7 +404,7 @@
 
     <!-- SIDEBAR -->
     <aside class="sidebar">
-      <div class="sidebar-logo">👑 KingRoyal Kazan<span>Admin Paneli</span></div>
+      <div class="sidebar-logo">⚽ MadridBet Salla Kazan<span>Admin Paneli</span></div>
       <nav class="nav">
         <div class="nav-item active" onclick="showPage('overview')">
           <span class="icon">📊</span> Genel Bakış
@@ -545,7 +545,7 @@
         <button onclick="closeEditModal()"
           style="flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#94a3b8;padding:11px;border-radius:10px;font-size:.88rem;font-weight:600;cursor:pointer;font-family:inherit">İptal</button>
         <button id="edit-save-btn" onclick="saveUser()"
-          style="flex:2;background:linear-gradient(135deg,#7c3aed,#6d28d9);border:none;color:#fff;padding:11px;border-radius:10px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit">💾
+          style="flex:2;background:linear-gradient(135deg,#d97706,#f5c518);border:none;color:#1a1a1a;padding:11px;border-radius:10px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit">💾
           Değişiklikleri Kaydet</button>
       </div>
     </div>
