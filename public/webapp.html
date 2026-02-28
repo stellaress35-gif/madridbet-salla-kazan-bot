@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no" />
+    <title>KingRoyal Kazan 👑</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        :root {
+            --bg1: #05102a;
+            --bg2: #071535;
+            --gold: #f5c518;
+            --purple: #f59e0b;
+            --cyan: #fbbf24;
+            --green: #10b981;
+            --red: #ef4444;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg1)
+        }
+
+        body {
+            background: radial-gradient(ellipse at 30% 20%, #0a2050 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 80%, #071a40 0%, transparent 60%),
+                var(--bg1);
+        }
+
+        /* ─── EKRAN YÖNETİMİ ─── */
+        .screen {
+            display: none;
+            height: 100vh;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .screen.active {
+            display: flex
+        }
+
+        /* ─── SEÇİM EKRANI ─── */
+        #screen-choice .title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #f5c518, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        #screen-choice .sub {
+            color: #94a3b8;
+            font-size: .95rem;
+            margin-bottom: 40px;
+            line-height: 1.6
+        }
+
+        .choice-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+            max-width: 320px
+        }
+
+        .choice-card {
+            background: rgba(255, 255, 255, .06);
+            border: 2px solid rgba(255, 255, 255, .12);
+            border-radius: 20px;
+            padding: 24px 20px;
+            cursor: pointer;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .choice-card:hover,
+        .choice-card:active {
+            border-color: var(--gold);
+            background: rgba(245, 197, 24, .1);
+            transform: scale(1.02);
+        }
+
+        .choice-card .icon {
+            font-size: 2.5rem
+        }
+
+        .choice-card .info {
+            text-align: left
+        }
+
+        .choice-card .info h3 {
+            color: #e2e8f0;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 4px
+        }
+
+        .choice-card .info p {
+            color: #64748b;
+            font-size: .82rem;
+            line-height: 1.4
+        }
+
+        /* ─── HEDİYE KUTUSU EKRANI ─── */
+        #screen-box {
+            position: relative
+        }
+
+        .hint {
+            color: #94a3b8;
+            font-size: .88rem;
+            margin-bottom: 32px;
+            min-height: 42px;
+            line-height: 1.5
+        }
+
+        /* 3D Hediye Kutusu */
+        .gift-wrap {
+            position: relative;
+            width: 160px;
+            height: 200px;
+            cursor: pointer;
+            user-select: none
+        }
+
+        /* Dönen ışık halkası */
+        .gift-halo {
+            position: absolute;
+            inset: -28px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 0%, #f5c518 20%, #f59e0b 40%, #fbbf24 60%, transparent 70%);
+            animation: haloSpin 2.5s linear infinite;
+            opacity: 0.55;
+            filter: blur(4px);
+        }
+
+        @keyframes haloSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Nabız glow halkası */
+        .gift-glow {
+            position: absolute;
+            inset: -14px;
+            border-radius: 50%;
+            box-shadow: 0 0 30px 10px rgba(245, 197, 24, .5), 0 0 60px 20px rgba(245, 158, 11, .35);
+            animation: glowPulse 1.8s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+
+            0%,
+            100% {
+                opacity: .4;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: .9;
+                transform: scale(1.07);
+            }
+        }
+
+        .gift {
+            width: 160px;
+            height: 160px;
+            position: relative;
+            transition: transform .1s;
+            filter: drop-shadow(0 12px 28px rgba(245, 197, 24, .7));
+        }
+
+        .gift:active {
+            transform: scale(.93)
+        }
+
+        .box-body {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 110px;
+            background: linear-gradient(135deg, #b45309, #d97706, #f59e0b);
+            border-radius: 12px 12px 16px 16px;
+            box-shadow: 0 8px 32px rgba(217, 119, 6, .6), inset 0 1px 0 rgba(255, 255, 255, .3);
+        }
+
+        .box-ribbon-h {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 26px;
+            height: 110px;
+            background: linear-gradient(to bottom, #1e3a8a, #1d4ed8);
+            border-radius: 4px;
+            box-shadow: 0 0 10px rgba(29, 78, 216, .7);
+        }
+
+        .box-lid {
+            position: absolute;
+            top: 0;
+            left: -10px;
+            right: -10px;
+            height: 54px;
+            background: linear-gradient(135deg, #92400e, #d97706, #fbbf24);
+            border-radius: 14px;
+            box-shadow: 0 -6px 20px rgba(217, 119, 6, .5), inset 0 1px 0 rgba(255, 255, 255, .3);
+            transform-origin: bottom center;
+            transition: transform .55s cubic-bezier(.175, .885, .32, 1.5), opacity .3s;
+        }
+
+        .box-ribbon-bow {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 64px;
+            height: 38px;
+        }
+
+        .bow-left,
+        .bow-right {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            box-shadow: 0 0 8px rgba(37, 99, 235, .8);
+        }
+
+        .bow-left {
+            left: 0;
+            transform: rotate(-20deg)
+        }
+
+        .bow-right {
+            right: 0;
+            transform: rotate(20deg)
+        }
+
+        .bow-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            box-shadow: 0 0 12px rgba(245, 197, 24, .9);
+            z-index: 1;
+        }
+
+        /* Sallama efekti */
+        @keyframes wiggle {
+
+            0%,
+            100% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            15% {
+                transform: rotate(-10deg) scale(1.04);
+            }
+
+            30% {
+                transform: rotate(10deg) scale(1.04);
+            }
+
+            45% {
+                transform: rotate(-7deg) scale(1.02);
+            }
+
+            60% {
+                transform: rotate(7deg) scale(1.02);
+            }
+
+            75% {
+                transform: rotate(-4deg);
+            }
+
+            90% {
+                transform: rotate(4deg);
+            }
+        }
+
+        .gift.shaking {
+            animation: wiggle .55s ease-in-out
+        }
+
+        /* Kapak açılma */
+        .gift.opening .box-lid {
+            transform: rotate(-50deg) translateX(-24px) translateY(-36px)
+        }
+
+        .gift.open .box-lid {
+            transform: rotate(-90deg) translateX(-50px) translateY(-70px);
+            opacity: 0
+        }
+
+        /* Işık patlaması overlay */
+        #flash-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, rgba(255, 220, 100, .95) 0%, rgba(255, 180, 0, .6) 40%, transparent 70%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 50;
+            transition: opacity .08s;
+        }
+
+        #flash-overlay.active {
+            opacity: 1;
+        }
+
+        /* Işık çizgileri patlaması */
+        .ray-burst {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 49;
+        }
+
+        .ray {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 3px;
+            height: 0;
+            background: linear-gradient(to top, transparent, rgba(255, 220, 80, .9));
+            transform-origin: bottom center;
+            border-radius: 3px;
+            animation: rayShoot .6s ease-out forwards;
+        }
+
+        @keyframes rayShoot {
+            0% {
+                height: 0;
+                opacity: 1;
+            }
+
+            60% {
+                height: 180px;
+                opacity: .9;
+            }
+
+            100% {
+                height: 240px;
+                opacity: 0;
+            }
+        }
+
+        /* Progress bar (5 tıklama) */
+        .tap-progress {
+            width: 200px;
+            margin: 24px auto 0;
+        }
+
+        .tap-bar-bg {
+            height: 8px;
+            background: rgba(255, 255, 255, .1);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .tap-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--cyan));
+            border-radius: 99px;
+            transition: width .2s;
+            width: 0%;
+        }
+
+        .tap-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .tap-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .15);
+            transition: background .2s;
+        }
+
+        .tap-dot.active {
+            background: var(--gold)
+        }
+
+        /* Salla göstergesi */
+        .shake-ring {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 10px;
+        }
+
+        .shake-ring-inner {
+            height: 10px;
+            background: rgba(255, 255, 255, .08);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .shake-ring-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--cyan), var(--purple));
+            border-radius: 99px;
+            width: 0%;
+            transition: width .15s;
+        }
+
+        /* ─── BUHAR / SİS EFEKTİ ─── */
+        #steam-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 48;
+            overflow: hidden;
+        }
+
+        .steam-puff {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, .95) 0%, rgba(200, 200, 255, .6) 40%, transparent 70%);
+            animation: steamRise var(--dur, 2s) ease-out forwards;
+            filter: blur(var(--blur, 14px));
+        }
+
+        @keyframes steamRise {
+            0% {
+                transform: scale(.3) translateY(0);
+                opacity: .95;
+            }
+
+            40% {
+                transform: scale(1.4) translateY(-60px);
+                opacity: .7;
+            }
+
+            100% {
+                transform: scale(2.8) translateY(-180px);
+                opacity: 0;
+            }
+        }
+
+        /* Kod reveal efekti */
+        #screen-code.steam-reveal .code-box,
+        #screen-code.steam-reveal .big-emoji,
+        #screen-code.steam-reveal h2,
+        #screen-code.steam-reveal .site-name,
+        #screen-code.steam-reveal .next-info {
+            animation: fromFog .9s ease-out both;
+        }
+
+        #screen-code.steam-reveal .code-box {
+            animation-delay: .35s;
+        }
+
+        #screen-code.steam-reveal .big-emoji {
+            animation-delay: .05s;
+        }
+
+        #screen-code.steam-reveal h2 {
+            animation-delay: .15s;
+        }
+
+        #screen-code.steam-reveal .site-name {
+            animation-delay: .22s;
+        }
+
+        #screen-code.steam-reveal .next-info {
+            animation-delay: .5s;
+        }
+
+        @keyframes fromFog {
+            0% {
+                opacity: 0;
+                filter: blur(18px) brightness(2);
+                transform: scale(.92);
+            }
+
+            60% {
+                filter: blur(4px) brightness(1.2);
+            }
+
+            100% {
+                opacity: 1;
+                filter: blur(0) brightness(1);
+                transform: scale(1);
+            }
+        }
+
+        /* ─── KOD EKRANI ─── */
+
+
+        #screen-code .big-emoji {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            animation: bounceIn .5s cubic-bezier(.175, .885, .32, 1.4)
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0);
+                opacity: 0
+            }
+
+            80% {
+                transform: scale(1.15)
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1
+            }
+        }
+
+        #screen-code h2 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #e2e8f0;
+            margin-bottom: 8px;
+        }
+
+        #screen-code .site-name {
+            font-size: .9rem;
+            color: var(--cyan);
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+
+        .code-box {
+            background: rgba(255, 255, 255, .07);
+            border: 2px solid rgba(255, 255, 255, .15);
+            border-radius: 16px;
+            padding: 20px 28px;
+            margin-bottom: 16px;
+            position: relative;
+            cursor: pointer;
+            animation: slideUp .4s ease .3s both;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1
+            }
+        }
+
+        .code-label {
+            font-size: .75rem;
+            color: #64748b;
+            font-weight: 600;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .code-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: .15em;
+            background: linear-gradient(135deg, #f5c518, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .copy-hint {
+            color: #64748b;
+            font-size: .78rem;
+            margin-top: 4px
+        }
+
+        .code-box.copied {
+            border-color: var(--green)
+        }
+
+        .code-box.copied .copy-hint {
+            color: var(--green)
+        }
+
+        .next-info {
+            background: rgba(255, 255, 255, .05);
+            border-radius: 12px;
+            padding: 12px 20px;
+            color: #64748b;
+            font-size: .82rem;
+            margin-top: 8px;
+        }
+
+        .next-info span {
+            color: #94a3b8;
+            font-weight: 600
+        }
+
+        /* ─── BEKLİYOR MESAJI ─── */
+        #screen-wait .wait-icon {
+            font-size: 3.5rem;
+            margin-bottom: 16px
+        }
+
+        #screen-wait h2 {
+            color: #e2e8f0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 12px
+        }
+
+        #screen-wait .time-left {
+            background: rgba(255, 255, 255, .07);
+            border-radius: 16px;
+            padding: 20px 28px;
+            margin-top: 16px;
+        }
+
+        #screen-wait .time-left .days {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #f5c518;
+        }
+
+        #screen-wait .time-left .days-label {
+            font-size: .85rem;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* ─── KONFETI ─── */
+        .confetti-piece {
+            position: fixed;
+            top: -10px;
+            border-radius: 2px;
+            animation: fall linear forwards;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0
+            }
+        }
+
+        /* ─── GENEL ─── */
+        .btn {
+            width: 100%;
+            max-width: 280px;
+            padding: 14px;
+            background: linear-gradient(135deg, #d97706, #f5c518);
+            border: none;
+            border-radius: 14px;
+            color: #1a1a1a;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all .2s;
+            margin-top: 12px;
+        }
+
+        .btn:active {
+            transform: scale(.96)
+        }
+
+        /* ─── KAYIT EKRANI ─── */
+        #screen-register {
+            overflow-y: auto;
+            justify-content: flex-start;
+            padding-top: 32px;
+        }
+
+        #screen-register h2 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #e2e8f0;
+            margin-bottom: 6px;
+        }
+
+        #screen-register .reg-sub {
+            color: #64748b;
+            font-size: .85rem;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            width: 100%;
+            max-width: 320px;
+            text-align: left;
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #94a3b8;
+            font-size: .78rem;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            background: rgba(255, 255, 255, .07);
+            border: 1.5px solid rgba(255, 255, 255, .12);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: #e2e8f0;
+            font-size: .95rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--gold);
+        }
+
+        .form-group input.error {
+            border-color: var(--red);
+        }
+
+        #reg-error {
+            color: var(--red);
+            font-size: .82rem;
+            min-height: 20px;
+            margin-top: 4px;
+            width: 100%;
+            max-width: 320px;
+            text-align: center;
+        }
+
+        /* ─── GERİ SAYIM ─── */
+        .countdown-grid {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cdown-box {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(245, 197, 24, .4);
+            border-radius: 14px;
+            padding: 12px 10px 8px;
+            min-width: 62px;
+            text-align: center;
+        }
+
+        .cdown-val {
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1;
+            background: linear-gradient(135deg, #f5c518, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-variant-numeric: tabular-nums;
+            min-width: 2ch;
+            display: block;
+        }
+
+        .cdown-lbl {
+            font-size: .6rem;
+            font-weight: 700;
+            color: #64748b;
+            letter-spacing: .1em;
+            margin-top: 4px;
+        }
+
+        .cdown-sep {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #ec4899;
+            opacity: .6;
+            line-height: 1;
+            margin-bottom: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 1. Seçim Ekranı -->
+    <div id="screen-choice" class="screen active">
+        <div class="title">👑 KingRoyal Kazan!</div>
+        <p class="sub">Haftada 1 kez KingRoyal promo kod kazanabilirsin.<br>Nasıl açmak istersin?</p>
+        <div class="choice-cards">
+            <div class="choice-card" onclick="startMode('shake')">
+                <div class="icon">📱</div>
+                <div class="info">
+                    <h3>Telefonu Salla</h3>
+                    <p>Telefonunu salla, hediye kutusu açılsın!</p>
+                </div>
+            </div>
+            <div class="choice-card" onclick="startMode('tap')">
+                <div class="icon">👆</div>
+                <div class="info">
+                    <h3>5 Kez Tıkla</h3>
+                    <p>Hediye kutusuna 5 kez dokun, kodu al!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Hediye Kutusu Ekranı -->
+    <div id="screen-box" class="screen">
+        <p class="hint" id="hint-text"></p>
+
+        <div class="gift-wrap" onclick="handleTap()">
+            <div class="gift-halo"></div>
+            <div class="gift-glow"></div>
+            <div class="gift" id="gift">
+                <div class="box-lid">
+                    <div class="bow-left"></div>
+                    <div class="bow-right"></div>
+                    <div class="bow-center"></div>
+                    <div class="box-ribbon-bow">
+                        <div class="bow-left"></div>
+                        <div class="bow-right"></div>
+                        <div class="bow-center"></div>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <div class="box-ribbon-h"></div>
+                </div>
+            </div>
+            <!-- Sallama göstergesi -->
+            <div class="shake-ring" id="shake-ring" style="display:none">
+                <div class="shake-ring-inner">
+                    <div class="shake-ring-fill" id="shake-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tıklama ilerleme -->
+        <div class="tap-progress" id="tap-progress" style="display:none">
+            <div class="tap-bar-bg">
+                <div class="tap-bar-fill" id="tap-fill"></div>
+            </div>
+            <div class="tap-dots" id="tap-dots"></div>
+        </div>
+    </div>
+
+
+    <!-- 3. Kod Ekranı -->
+    <div id="screen-code" class="screen">
+        <div class="big-emoji">🎉</div>
+        <h2>Kodun Hazır!</h2>
+        <div class="site-name" id="code-site"></div>
+        <div class="code-box" id="code-box" onclick="copyCode()">
+            <div class="code-label">Promo Kodun</div>
+            <div class="code-value" id="code-value"></div>
+            <div class="copy-hint">Kopyalamak için dokun</div>
+        </div>
+        <div class="next-info">📅 Bir sonraki hakkın <span id="next-time">7 gün</span> sonra</div>
+    </div>
+
+
+    <!-- 4. Bekleme Ekranı -->
+    <div id="screen-wait" class="screen">
+        <div class="wait-icon">⏰</div>
+        <h2>Hakkın Henüz Yok</h2>
+        <p style="color:#64748b;font-size:.9rem;margin-bottom:24px">Bu haftaki kodunu zaten aldın.</p>
+
+        <div class="countdown-grid">
+            <div class="cdown-box">
+                <div class="cdown-val" id="cd-days">--</div>
+                <div class="cdown-lbl">GÜN</div>
+            </div>
+            <div class="cdown-sep">:</div>
+            <div class="cdown-box">
+                <div class="cdown-val" id="cd-hours">--</div>
+                <div class="cdown-lbl">SAAT</div>
+            </div>
+            <div class="cdown-sep">:</div>
+            <div class="cdown-box">
+                <div class="cdown-val" id="cd-mins">--</div>
+                <div class="cdown-lbl">DAK</div>
+            </div>
+            <div class="cdown-sep">:</div>
+            <div class="cdown-box">
+                <div class="cdown-val" id="cd-secs">--</div>
+                <div class="cdown-lbl">SAN</div>
+            </div>
+        </div>
+        <p style="color:#475569;font-size:.8rem;margin-top:20px">Süre dolunca tekrar katılabilirsin! 🎁</p>
+    </div>
+
+    <!-- 5. Kayıt Ekranı -->
+    <div id="screen-register" class="screen">
+        <div style="font-size:2.5rem;margin-bottom:12px">📋</div>
+        <h2>Kayıt Bilgilerin Eksik</h2>
+        <p class="reg-sub">Promo kod alabilmek için aşağıdaki bilgileri<br>eksiksiz doldurman gerekiyor.</p>
+
+        <div class="form-group">
+            <label>Site Kullanıcı Adı</label>
+            <input type="text" id="reg-username" placeholder="Siteye giriş yaptığın kullanıcı adı" autocomplete="off" />
+        </div>
+        <div class="form-group">
+            <label>TC Kimlik No</label>
+            <input type="tel" id="reg-tc" placeholder="11 haneli TC kimlik numarası" maxlength="11" />
+        </div>
+        <div class="form-group">
+            <label>Telefon Numarası</label>
+            <input type="tel" id="reg-phone" placeholder="05xxxxxxxxx" />
+        </div>
+
+        <div id="reg-error"></div>
+
+        <button class="btn" id="reg-btn" onclick="submitRegister()" style="max-width:320px;margin-top:8px">
+            ✅ Bilgileri Kaydet &amp; Devam Et
+        </button>
+    </div>
+
+    <script>
+        const tg = window.Telegram?.WebApp;
+        if (tg) { tg.ready(); tg.expand(); }
+
+        // Telegram'dan al — 3 kademeli fallback
+        let USER_ID = tg?.initDataUnsafe?.user?.id;
+
+        // 2. Fallback: raw initData string'ini parse et
+        if (!USER_ID && tg?.initData) {
+            try {
+                const _p = new URLSearchParams(tg.initData);
+                const _u = _p.get('user');
+                if (_u) USER_ID = JSON.parse(decodeURIComponent(_u)).id;
+            } catch { }
+        }
+
+        // 3. Fallback: URL parametresi (?uid=)
+        if (!USER_ID) {
+            const _urlParams = new URLSearchParams(window.location.search);
+            USER_ID = _urlParams.get('uid') ? Number(_urlParams.get('uid')) : null;
+        }
+
+        const API = '';
+        const NGROK_H = {};
+
+        let mode = null;
+        let tapCount = 0;
+        const TAP_MAX = 5;
+        let opened = false;
+
+        // --- Ekran geçişi ---
+        function show(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        // --- Toast mesajı (alert yerine) ---
+        function showToast(msg, type = 'error') {
+            let t = document.getElementById('app-toast');
+            if (!t) {
+                t = document.createElement('div');
+                t.id = 'app-toast';
+                t.style.cssText = `position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:9999;
+                    padding:12px 20px;border-radius:14px;font-size:.9rem;font-weight:700;
+                    color:#fff;max-width:85vw;text-align:center;word-break:break-word;
+                    box-shadow:0 4px 24px rgba(0,0,0,.4);transition:opacity .3s;pointer-events:none;`;
+                document.body.appendChild(t);
+            }
+            t.style.background = type === 'error' ? '#ef4444' : '#10b981';
+            t.textContent = msg;
+            t.style.opacity = '1';
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => { t.style.opacity = '0'; }, 3500);
+        }
+
+        async function checkWeekly() {
+            try {
+                const r = await fetch(`${API}/api/webapp/check?uid=${USER_ID}`, { headers: NGROK_H });
+                const d = await r.json();
+                return d;
+            } catch { return { canGet: true }; }
+        }
+
+        // --- Geri sayım sayacı ---
+        let _cdTimer = null;
+        function startCountdown(remainMs) {
+            clearInterval(_cdTimer);
+            function update() {
+                const ms = Math.max(0, remainMs - (Date.now() - startedAt));
+                const totalSec = Math.floor(ms / 1000);
+                const d = Math.floor(totalSec / 86400);
+                const h = Math.floor((totalSec % 86400) / 3600);
+                const m = Math.floor((totalSec % 3600) / 60);
+                const s = totalSec % 60;
+                const pad = n => String(n).padStart(2, '0');
+                document.getElementById('cd-days').textContent = pad(d);
+                document.getElementById('cd-hours').textContent = pad(h);
+                document.getElementById('cd-mins').textContent = pad(m);
+                document.getElementById('cd-secs').textContent = pad(s);
+                if (ms <= 0) { clearInterval(_cdTimer); }
+            }
+            const startedAt = Date.now();
+            update();
+            _cdTimer = setInterval(update, 1000);
+        }
+
+
+        async function fetchCode() {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 10000);
+            try {
+                const r = await fetch(`${API}/api/webapp/kod`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', ...NGROK_H },
+                    body: JSON.stringify({ uid: USER_ID, initData: tg?.initData || '' }),
+                    signal: controller.signal
+                });
+                clearTimeout(timeout);
+                const data = await r.json();
+                if (!r.ok && !data.error) data.error = `Sunucu hatası (${r.status})`;
+                return data;
+            } catch (e) {
+                clearTimeout(timeout);
+                const msg = e.name === 'AbortError' ? 'Zaman aşımı (10sn). Tekrar dene.' : 'Ağ hatası: ' + e.message;
+                return { success: false, error: msg };
+            }
+        }
+
+        function resetBox() {
+            opened = false;
+            tapCount = 0;
+            const gift = document.getElementById('gift');
+            gift.classList.remove('open', 'opening');
+            document.getElementById('tap-fill').style.width = '0%';
+            buildDots();
+            document.getElementById('hint-text').textContent =
+                mode === 'shake' ? '📱 Telefonu salla!' : '👆 Kutuya 5 kez dokun!';
+            const shakeEl = document.getElementById('shake-fill');
+            if (shakeEl) shakeEl.style.width = '0%';
+            shakeAccum = 0;
+        }
+
+        // --- Başla ---
+        let pendingMode = null;
+        let iosMotionGranted = false; // iOS izin durumu
+
+        async function startMode(m) {
+            if (!USER_ID) {
+                alert('Lütfen bu uygulamayı Telegram üzerinden açın.');
+                return;
+            }
+
+            // iOS için DeviceMotion iznini HEMEN burada iste (user gesture içinde, await'ten önce)
+            if (m === 'shake' && typeof DeviceMotionEvent?.requestPermission === 'function') {
+                try {
+                    const perm = await DeviceMotionEvent.requestPermission();
+                    iosMotionGranted = (perm === 'granted');
+                } catch {
+                    iosMotionGranted = false;
+                }
+            }
+
+            // 1) Profil tamamlanmış mı?
+            let profileOk = false;
+            try {
+                const pr = await fetch(`${API}/api/webapp/check-profile?uid=${USER_ID}`);
+                const pd = await pr.json();
+                profileOk = pd.complete;
+            } catch { profileOk = false; }
+
+            if (!profileOk) {
+                pendingMode = m;
+                show('screen-register');
+                return;
+            }
+
+            // 2) Haftalık hak
+            const check = await checkWeekly();
+            if (!check.canGet) {
+                show('screen-wait');
+                startCountdown(check.remainMs || 0);
+                return;
+            }
+
+            launchMode(m);
+        }
+
+        function launchMode(m) {
+            mode = m;
+            show('screen-box');
+
+            if (m === 'shake') {
+                document.getElementById('hint-text').textContent = '📱 Telefonu salla!';
+                document.getElementById('shake-ring').style.display = 'block';
+                document.getElementById('tap-progress').style.display = 'none';
+                startShakeDetection();
+            } else {
+                document.getElementById('hint-text').textContent = '👆 Kutuya 5 kez dokun!';
+                document.getElementById('shake-ring').style.display = 'none';
+                document.getElementById('tap-progress').style.display = 'block';
+                buildDots();
+            }
+        }
+
+        // --- Kayıt Formu ---
+        async function submitRegister() {
+            const site_username = document.getElementById('reg-username').value.trim();
+            const tc_no = document.getElementById('reg-tc').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const errEl = document.getElementById('reg-error');
+            const btn = document.getElementById('reg-btn');
+
+            errEl.textContent = '';
+            ['reg-username', 'reg-tc', 'reg-phone'].forEach(id =>
+                document.getElementById(id).classList.remove('error')
+            );
+
+            // Basit ön validasyon
+            if (!site_username) { errEl.textContent = '❌ Kullanıcı adı boş olamaz.'; document.getElementById('reg-username').classList.add('error'); return; }
+            if (!/^\d{11}$/.test(tc_no)) { errEl.textContent = '❌ TC kimlik no 11 rakam olmalıdır.'; document.getElementById('reg-tc').classList.add('error'); return; }
+            if (!/^(\+90|0)?[5][0-9]{9}$/.test(phone.replace(/[\s\-()+]/g, ''))) { errEl.textContent = '❌ Geçersiz telefon numarası (örn: 05xxxxxxxxx).'; document.getElementById('reg-phone').classList.add('error'); return; }
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Kaydediliyor...';
+
+            try {
+                const r = await fetch(`${API}/api/webapp/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ uid: USER_ID, site_username, tc_no, phone })
+                });
+                const d = await r.json();
+                if (d.success) {
+                    // Kayıt tamam → devam et
+                    const m = pendingMode || 'tap';
+                    pendingMode = null;
+                    const check = await checkWeekly();
+                    if (!check.canGet) {
+                        show('screen-wait');
+                        startCountdown(check.remainMs || 0);
+                    } else {
+                        launchMode(m);
+                    }
+                } else {
+                    errEl.textContent = '❌ ' + d.error;
+                    btn.disabled = false;
+                    btn.textContent = '✅ Bilgileri Kaydet & Devam Et';
+                }
+            } catch {
+                errEl.textContent = '❌ Sunucuya bağlanılamadı.';
+                btn.disabled = false;
+                btn.textContent = '✅ Bilgileri Kaydet & Devam Et';
+            }
+        }
+
+        // --- Tıklama ---
+        function handleTap() {
+            if (opened || mode !== 'tap') return;
+            tapCount++;
+            updateTapUI();
+            // Sallama efekti
+            const g = document.getElementById('gift');
+            g.classList.remove('shaking');
+            void g.offsetWidth;
+            g.classList.add('shaking');
+            if (tapCount >= TAP_MAX) openBox();
+        }
+
+        function buildDots() {
+            const c = document.getElementById('tap-dots');
+            c.innerHTML = '';
+            for (let i = 0; i < TAP_MAX; i++) {
+                const d = document.createElement('div');
+                d.className = 'tap-dot';
+                c.appendChild(d);
+            }
+        }
+        function updateTapUI() {
+            document.getElementById('tap-fill').style.width = `${(tapCount / TAP_MAX) * 100}%`;
+            document.querySelectorAll('.tap-dot').forEach((d, i) => {
+                d.classList.toggle('active', i < tapCount);
+            });
+            document.getElementById('hint-text').textContent =
+                tapCount >= TAP_MAX ? '🎉 Açılıyor...' : `👆 ${TAP_MAX - tapCount} kez daha!`;
+        }
+
+        // --- Sallama algılama ---
+        let shakeAccum = 0;
+        let lastMotion = 0;
+        const SHAKE_THRESH = 10; // Daha duyarlı (eski: 18)
+
+        function startShakeDetection() {
+            // iOS: izin startMode'da zaten alındı
+            if (typeof DeviceMotionEvent?.requestPermission === 'function') {
+                if (iosMotionGranted) {
+                    listenMotion();
+                } else {
+                    fallbackShake();
+                }
+            } else if (window.DeviceMotionEvent) {
+                listenMotion(); // Android ve diğerleri
+            } else {
+                fallbackShake(); // Sensör yok (masaüstü vb.)
+            }
+        }
+
+        function listenMotion() {
+            let eventCount = 0;
+            window.addEventListener('devicemotion', (e) => {
+                if (opened) return;
+                // Gravity olmadan acceleration tercih et (daha temiz sinyal)
+                const a = e.acceleration || e.accelerationIncludingGravity;
+                if (!a || (a.x == null && a.y == null)) return;
+
+                // İlk birkaç eventi atla (sensör kalibrasyonu)
+                if (++eventCount < 3) return;
+
+                const now = Date.now();
+                const force = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0);
+
+                if (force > SHAKE_THRESH && now - lastMotion > 80) {
+                    lastMotion = now;
+                    shakeAccum = Math.min(shakeAccum + 34, 100); // 3 salmada açılır
+                    document.getElementById('shake-fill').style.width = shakeAccum + '%';
+                    document.getElementById('hint-text').textContent =
+                        shakeAccum >= 100 ? '🎉 Açılıyor...' : '📱 Daha fazla salla!';
+                    const g = document.getElementById('gift');
+                    g.classList.remove('shaking');
+                    void g.offsetWidth;
+                    g.classList.add('shaking');
+                    if (shakeAccum >= 100) openBox();
+                }
+                // Yavaşça azalt
+                setTimeout(() => { shakeAccum = Math.max(0, shakeAccum - 3); }, 400);
+            });
+        }
+
+        function fallbackShake() {
+            // Sallama yoksa sessizce tıklama moduna geç
+            document.getElementById('hint-text').textContent = '👆 Kutuya 5 kez dokun!';
+            document.getElementById('shake-ring').style.display = 'none';
+            document.getElementById('tap-progress').style.display = 'block';
+            mode = 'tap'; buildDots();
+        }
+
+        // --- Kutu Açma ---
+        async function openBox() {
+            if (opened) return;
+            opened = true;
+
+            if (!USER_ID) {
+                showToast('❌ Telegram ID bulunamadı. Lütfen Telegram üzerinden açın.');
+                opened = false;
+                return;
+            }
+
+            if (tg) tg.HapticFeedback?.impactOccurred('heavy');
+
+            const gift = document.getElementById('gift');
+            gift.classList.add('opening');
+            setTimeout(() => gift.classList.add('open'), 450);
+
+            await new Promise(r => setTimeout(r, 500));
+            flashBurst();
+            await new Promise(r => setTimeout(r, 350));
+            spawnConfetti();
+
+            const result = await fetchCode();
+
+            if (result.success) {
+                if (tg) tg.HapticFeedback?.notificationOccurred('success');
+                try {
+                    showCodeWithSteam(result.code, result.site);
+                } catch (e) {
+                    // Buhar efekti hata verse bile direkt kodu göster
+                    document.getElementById('code-value').textContent = result.code;
+                    document.getElementById('code-site').textContent = '👑 ' + result.site;
+                    document.getElementById('next-time').textContent = '7 gün';
+                    show('screen-code');
+                }
+            } else {
+                showToast('❌ ' + (result.error || 'Hata oluştu.'));
+                resetBox();
+            }
+        }
+
+        // ─── Buhar efektiyle kod gösterimi ────────────────────────────────
+        function showCodeWithSteam(code, site) {
+            document.getElementById('code-value').textContent = code;
+            document.getElementById('code-site').textContent = '👑 ' + site;
+            document.getElementById('next-time').textContent = '7 gün';
+
+            // Buhar bulutları oluştur
+            spawnSteam();
+
+            // Kısa bekle, ardından buhar arkasından kodu göster
+            setTimeout(() => {
+                const sc = document.getElementById('screen-code');
+                sc.classList.add('steam-reveal');
+                show('screen-code');
+                setTimeout(() => sc.classList.remove('steam-reveal'), 1200);
+            }, 300);
+        }
+
+        // Buhar/sis efekti
+        function spawnSteam() {
+            const overlay = document.getElementById('steam-overlay');
+            overlay.innerHTML = '';
+            const colors = [
+                'radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(200,220,255,.55) 50%, transparent 70%)',
+                'radial-gradient(circle, rgba(255,230,150,.9) 0%, rgba(245,158,11,.4) 50%, transparent 70%)',
+                'radial-gradient(circle, rgba(200,150,255,.9) 0%, rgba(124,58,237,.4) 50%, transparent 70%)',
+                'radial-gradient(circle, rgba(150,230,255,.9) 0%, rgba(6,182,212,.4) 50%, transparent 70%)',
+                'radial-gradient(circle, rgba(255,200,200,.9) 0%, rgba(239,68,68,.35) 50%, transparent 70%)',
+            ];
+            const W = window.innerWidth;
+            const H = window.innerHeight;
+
+            for (let i = 0; i < 22; i++) {
+                const puff = document.createElement('div');
+                puff.className = 'steam-puff';
+                const size = 80 + Math.random() * 180;
+                const x = Math.random() * W;
+                const y = H * 0.3 + Math.random() * H * 0.5;
+                const dur = 1.2 + Math.random() * 1.4;
+                const blur = 10 + Math.random() * 22;
+                puff.style.cssText = `
+                    width:${size}px; height:${size}px;
+                    left:${x - size / 2}px; top:${y - size / 2}px;
+                    background:${colors[i % colors.length]};
+                    --dur:${dur}s; --blur:${blur}px;
+                    animation-delay:${Math.random() * 0.25}s;
+                `;
+                overlay.appendChild(puff);
+                puff.addEventListener('animationend', () => puff.remove());
+            }
+        }
+
+        // Işık patlaması
+        function flashBurst() {
+
+            // Flash overlay
+            const fl = document.getElementById('flash-overlay');
+            fl.classList.add('active');
+            setTimeout(() => fl.classList.remove('active'), 120);
+            setTimeout(() => { fl.classList.add('active'); setTimeout(() => fl.classList.remove('active'), 80); }, 180);
+
+            // Işık çizgileri
+            const burst = document.getElementById('ray-burst');
+            burst.innerHTML = '';
+            for (let i = 0; i < 12; i++) {
+                const ray = document.createElement('div');
+                ray.className = 'ray';
+                const angle = (i / 12) * 360;
+                const len = 120 + Math.random() * 100;
+                ray.style.cssText = `
+                    transform: rotate(${angle}deg) translateY(-${len * 0.15}px) translateX(-50%);
+                    height: 0;
+                    animation-delay: ${Math.random() * 0.1}s;
+                    width: ${2 + Math.random() * 3}px;
+                    background: linear-gradient(to top, transparent, ${['rgba(255,220,80,.95)', 'rgba(255,150,50,.9)', 'rgba(200,100,255,.9)', 'rgba(80,220,255,.9)'][i % 4]});
+                `;
+                burst.appendChild(ray);
+                ray.addEventListener('animationend', () => ray.remove());
+            }
+        }
+
+        // --- Kopyala ---
+        function copyCode() {
+            const code = document.getElementById('code-value').textContent;
+            navigator.clipboard?.writeText(code).catch(() => { });
+            const box = document.getElementById('code-box');
+            box.classList.add('copied');
+            box.querySelector('.copy-hint').textContent = '✅ Kopyalandı!';
+            if (tg) tg.HapticFeedback?.notificationOccurred('success');
+        }
+
+        // --- Konfeti ---
+        function spawnConfetti() {
+            const colors = ['#f59e0b', '#fbbf24', '#7c3aed', '#a78bfa', '#06b6d4', '#10b981', '#f97316', '#ef4444', '#fff', '#e879f9'];
+            for (let i = 0; i < 120; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece';
+                const size = 5 + Math.random() * 10;
+                const isCircle = Math.random() > 0.5;
+                el.style.cssText = `
+                    left:${Math.random() * 100}vw;
+                    width:${size}px;
+                    height:${isCircle ? size : size * 0.4}px;
+                    background:${colors[Math.floor(Math.random() * colors.length)]};
+                    border-radius:${isCircle ? '50%' : '2px'};
+                    animation-duration:${1.2 + Math.random() * 2.5}s;
+                    animation-delay:${Math.random() * 0.6}s;
+                    transform:rotate(${Math.random() * 360}deg);
+                    top:-${Math.random() * 30}px;
+                `;
+                document.body.appendChild(el);
+                el.addEventListener('animationend', () => el.remove());
+            }
+        }
+    </script>
+
+    <!-- Işık efekti overlayları -->
+    <div id="flash-overlay"></div>
+    <div id="ray-burst" class="ray-burst"></div>
+</body>
+
+</html>

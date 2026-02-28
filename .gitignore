@@ -1,0 +1,21 @@
+# Bağımlılıklar
+node_modules/
+
+# Ortam değişkenleri (TOKEN ve şifreler burada - asla GitHub'a yükleme!)
+.env
+
+# Veritabanı dosyası (yerel veri)
+*.db
+*.sqlite
+
+# Log dosyaları
+logs/
+*.log
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
