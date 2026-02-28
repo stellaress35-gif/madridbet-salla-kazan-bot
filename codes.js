@@ -17,7 +17,7 @@ const logger = winston.createLogger({
 // ─── Site Tanımları ───────────────────────────────────────────────────────────
 const SITES = [
     { id: 1, name: 'MeritKing', prefix: 'MK' },
-    { id: 2, name: 'KingRoyal', prefix: 'KR' },
+    { id: 2, name: 'MadridBet', prefix: 'MB' },
     { id: 3, name: 'Dercirt', prefix: 'DC' }
 ];
 
